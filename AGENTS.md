@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Voting logic lives in OO domain classes under `src/domain/` (UI only calls them) — mirrors the course's POO/Java Swing requirement.
+- Persistence goes through the `RepositorioVotos` interface; the local repository is a labeled demo fallback until the cloud database is configured — the spec forbids silently swapping the database.

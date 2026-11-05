@@ -10,33 +10,92 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AprenderRouteImport } from './routes/aprender'
+import { Route as EducadorRouteImport } from './routes/educador'
+import { Route as FakeNewsRouteImport } from './routes/fake-news'
+import { Route as QuestionarioRouteImport } from './routes/questionario'
+import { Route as VotarRouteImport } from './routes/votar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AprenderRoute = AprenderRouteImport.update({
+  id: '/aprender',
+  path: '/aprender',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EducadorRoute = EducadorRouteImport.update({
+  id: '/educador',
+  path: '/educador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FakeNewsRoute = FakeNewsRouteImport.update({
+  id: '/fake-news',
+  path: '/fake-news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestionarioRoute = QuestionarioRouteImport.update({
+  id: '/questionario',
+  path: '/questionario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VotarRoute = VotarRouteImport.update({
+  id: '/votar',
+  path: '/votar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aprender': typeof AprenderRoute
+  '/educador': typeof EducadorRoute
+  '/fake-news': typeof FakeNewsRoute
+  '/questionario': typeof QuestionarioRoute
+  '/votar': typeof VotarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aprender': typeof AprenderRoute
+  '/educador': typeof EducadorRoute
+  '/fake-news': typeof FakeNewsRoute
+  '/questionario': typeof QuestionarioRoute
+  '/votar': typeof VotarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aprender': typeof AprenderRoute
+  '/educador': typeof EducadorRoute
+  '/fake-news': typeof FakeNewsRoute
+  '/questionario': typeof QuestionarioRoute
+  '/votar': typeof VotarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/aprender' | '/educador' | '/fake-news' | '/questionario' | '/votar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    '/' | '/aprender' | '/educador' | '/fake-news' | '/questionario' | '/votar'
+  id:
+    | '__root__'
+    | '/'
+    | '/aprender'
+    | '/educador'
+    | '/fake-news'
+    | '/questionario'
+    | '/votar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AprenderRoute: typeof AprenderRoute
+  EducadorRoute: typeof EducadorRoute
+  FakeNewsRoute: typeof FakeNewsRoute
+  QuestionarioRoute: typeof QuestionarioRoute
+  VotarRoute: typeof VotarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +107,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aprender': {
+      id: '/aprender'
+      path: '/aprender'
+      fullPath: '/aprender'
+      preLoaderRoute: typeof AprenderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/educador': {
+      id: '/educador'
+      path: '/educador'
+      fullPath: '/educador'
+      preLoaderRoute: typeof EducadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fake-news': {
+      id: '/fake-news'
+      path: '/fake-news'
+      fullPath: '/fake-news'
+      preLoaderRoute: typeof FakeNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questionario': {
+      id: '/questionario'
+      path: '/questionario'
+      fullPath: '/questionario'
+      preLoaderRoute: typeof QuestionarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/votar': {
+      id: '/votar'
+      path: '/votar'
+      fullPath: '/votar'
+      preLoaderRoute: typeof VotarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AprenderRoute: AprenderRoute,
+  EducadorRoute: EducadorRoute,
+  FakeNewsRoute: FakeNewsRoute,
+  QuestionarioRoute: QuestionarioRoute,
+  VotarRoute: VotarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
