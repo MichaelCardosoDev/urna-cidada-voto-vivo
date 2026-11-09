@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // O navegador nunca lê recibos nem escreve resultados. Admin SDK depende de IAM.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
