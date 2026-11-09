@@ -12,6 +12,7 @@ spring:
 app:
   firebase:
     project-id: ${FIREBASE_PROJECT_ID:}
+    project-number: ${FIREBASE_PROJECT_NUMBER:}
     app-check-required: ${FIREBASE_APP_CHECK_REQUIRED:true}
   cors:
     allowed-origins: ${FRONTEND_ALLOWED_ORIGINS:http://localhost:8080}
