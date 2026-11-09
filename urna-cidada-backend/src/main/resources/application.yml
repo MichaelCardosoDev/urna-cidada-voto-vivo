@@ -1,0 +1,23 @@
+server:
+  port: ${PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: urna-cidada-backend
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+app:
+  firebase:
+    project-id: ${FIREBASE_PROJECT_ID:}
+    project-number: ${FIREBASE_PROJECT_NUMBER:}
+    app-check-required: ${FIREBASE_APP_CHECK_REQUIRED:true}
+  cors:
+    allowed-origins: ${FRONTEND_ALLOWED_ORIGINS:http://localhost:8080}
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
