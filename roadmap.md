@@ -1,6 +1,12 @@
 # Roadmap
 - [x] Fase 1: página inicial, urna interativa, 2 cargos, candidatos fictícios, testes
-- [ ] Persistência em nuvem (Firebase conforme especificação) — aguardando decisão/credenciais do usuário
-- [ ] Fase 2: aprender, fake news, quiz
-- [ ] Fase 3: login educador, oficinas, questionários, dashboard, relatórios
+- [ ] Integração Firebase: receber configuração Web e definição de dados de perfil dos educadores — aguardando usuário
+- [ ] Integrar Firebase SDK, Firestore e Authentication Email/Senha; estudantes sem cadastro pessoal
+- [ ] Persistência anônima por RepositorioVotos: validação, contagens atômicas, idempotência, erros e confirmação de gravação na nuvem
+- [ ] Segurança Firebase: regras de acesso, avaliação de App Check e operações de backend sem escrita direta nas contagens
+- [ ] Verificar Firebase real: gravação, contagens, duplicidade, permissões e recuperação de falhas; preservar testes da Fase 1
+- [ ] Apresentar entregas, resultados dos testes e configuração manual Firebase antes de iniciar a Fase 2
+- [ ] Fase 2: eleições, votos válidos/brancos/nulos, fake news/deepfakes e quiz com explicações — depende da integração Firebase verificada
+- [ ] Apresentar testes funcionais da Fase 2 antes de iniciar a Fase 3
+- [ ] Fase 3: painel educador, oficinas, questionários pré/pós, indicadores, relatórios CSV/PDF e testes funcionais
 - [ ] Fase 4: documentação acadêmica (diagrama de classes, Java Swing, README)
