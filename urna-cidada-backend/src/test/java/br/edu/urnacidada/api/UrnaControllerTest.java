@@ -20,7 +20,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UrnaControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean RepositorioVotos repo;
-    @MockitoBean com.google.firebase.FirebaseApp firebaseApp;
     static final String VALID = """
         {"idCedula":"test-1","escolhas":[
         {"cargoId":"deputado-federal","tipo":"VALIDO","numero":"1234"},

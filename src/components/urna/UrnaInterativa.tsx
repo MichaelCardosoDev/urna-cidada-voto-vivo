@@ -5,6 +5,7 @@ import { criarEleicaoDemo } from "@/domain/dados";
 import { UrnaEletronica } from "@/domain/modelo";
 import { RepositorioLocal, ServicoVotacao, type ResultadoEnvio } from "@/domain/servico";
 import { cn } from "@/lib/utils";
+import { RepositorioApi } from "@/domain/repositorio-api";
 
 function useSom(ativo: boolean) {
   const ctx = useRef<AudioContext | null>(null);
@@ -16,16 +17,17 @@ function useSom(ativo: boolean) {
       const seq = tipo === "tecla" ? [[880, 0.06]] : tipo === "confirma" ? [[660, 0.12], [990, 0.18]] : [[523, 0.15], [659, 0.15], [784, 0.4]];
       let t = ac.currentTime;
       for (const [f, d] of seq) {
+        if (f === undefined || d === undefined) continue;
         const o = ac.createOscillator();
         const g = ac.createGain();
         o.type = "square";
-        o.frequency.value = f!;
+        o.frequency.value = f;
         g.gain.setValueAtTime(0.06, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + d!);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
         o.connect(g).connect(ac.destination);
         o.start(t);
-        o.stop(t + d!);
-        t += d!;
+        o.stop(t + d);
+        t += d;
       }
     },
     [ativo],
@@ -35,8 +37,21 @@ function useSom(ativo: boolean) {
 const novaCedula = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()));
 
 export function UrnaInterativa() {
-  const urna = useMemo(() => new UrnaEletronica(criarEleicaoDemo()), []);
-  const servico = useMemo(() => new ServicoVotacao(new RepositorioLocal()), []);
+  const [urna, setUrna] = useState(() => new UrnaEletronica(criarEleicaoDemo()));
+  const api = useMemo(() => {
+    const url = import.meta.env['VITE_API_BASE_URL'];
+    return url ? new RepositorioApi(url) : null;
+  }, []);
+  const servico = useMemo(() => new ServicoVotacao(api ?? new RepositorioLocal()), [api]);
+  const [catalogo, setCatalogo] = useState(api ? "carregando" : "demo");
+  useEffect(() => {
+    if (!api) return;
+    let ativo = true;
+    api.carregarEleicao().then(eleicao => {
+      if (ativo) { setUrna(new UrnaEletronica(eleicao)); setCatalogo("pronto"); }
+    }).catch(() => { if (ativo) setCatalogo("erro"); });
+    return () => { ativo = false; };
+  }, [api]);
   const [, setTick] = useState(0);
   const [som, setSom] = useState(true);
   const [cedula, setCedula] = useState(novaCedula);
@@ -57,13 +72,14 @@ export function UrnaInterativa() {
 
   const acao = useCallback(
     (a: string) => {
-      if (urna.getEstado().fase === "fim") return;
+      if (urna.getEstado().fase === "fim" || (api && catalogo !== "pronto")) return;
       if (/^\d$/.test(a)) { urna.digitar(a); tocar("tecla"); }
       else if (a === "corrige") { urna.corrigir(); tocar("tecla"); }
       else if (a === "branco") { urna.branco(); tocar("tecla"); }
       else if (a === "confirma") {
         if (travado.current) return; // evita duplo clique
         travado.current = true;
+        if (previa.tipo === "nulo" && cargo) api?.guardarNumeroNulo(cargo.id, estado.fase === "votando" ? estado.digitado : "");
         const r = urna.confirmar();
         if (r) {
           if (urna.getEstado().fase === "fim") { tocar("fim"); void enviar(); }
@@ -73,7 +89,7 @@ export function UrnaInterativa() {
       }
       refresh();
     },
-    [urna, tocar, enviar],
+    [urna, tocar, enviar, api, catalogo, previa.tipo, cargo, estado],
   );
 
   useEffect(() => {
@@ -90,6 +106,7 @@ export function UrnaInterativa() {
 
   const reiniciar = () => {
     urna.reiniciar();
+    api?.limpar();
     setCedula(novaCedula());
     setEnvio("idle");
     refresh();
@@ -190,6 +207,9 @@ export function UrnaInterativa() {
 
       {/* Painel lateral */}
       <aside className="flex flex-col gap-4">
+        {catalogo === "carregando" && <p role="status" className="text-sm text-muted-foreground">Carregando candidatos do servidor Java…</p>}
+        {catalogo === "erro" && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os candidatos. Verifique a conexão e recarregue a página; nenhuma votação será enviada.</p>}
+        {catalogo === "demo" && <p className="text-sm text-muted-foreground">Modo demonstração: servidor Java não configurado; dados somente neste dispositivo.</p>}
         {estado.fase === "fim" ? (
           <div className="rounded-xl border border-border bg-card p-5">
             <StatusEnvio envio={envio} onRetry={enviar} />
@@ -256,9 +276,9 @@ function StatusEnvio({ envio, onRetry }: { envio: "idle" | "enviando" | Resultad
     );
   return (
     <div>
-      <p className="flex items-center gap-2 font-bold text-secondary"><CheckCircle2 className="h-5 w-5" /> Votação registrada.</p>
+      <p className="flex items-center gap-2 font-bold text-secondary"><CheckCircle2 className="h-5 w-5" /> {envio.nuvem ? "Votação registrada na nuvem." : "Votação registrada em demonstração."}</p>
       {!envio.nuvem && (
-        <p className="mt-1 text-sm text-muted-foreground">Modo demonstração: salva apenas neste dispositivo até o banco em nuvem ser configurado.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Registro fora da nuvem: armazenamento local ou emulador de desenvolvimento.</p>
       )}
     </div>
   );
