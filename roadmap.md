@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Criar módulo Maven Java com domínio POO e testes JUnit 5 de validação, transição de cargos, finalização e serviço
 - [x] Fase 1: página inicial, urna interativa, 2 cargos, candidatos fictícios, testes
 - [ ] Integração Firebase: receber bloco firebaseConfig completo — aguardando usuário; educadores terão apenas acesso Email/Senha, sem perfil adicional
 - [ ] Integrar Firebase SDK, Firestore e Authentication Email/Senha; estudantes sem cadastro pessoal
