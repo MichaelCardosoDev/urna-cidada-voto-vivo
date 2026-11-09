@@ -32,4 +32,5 @@ use the editor.
 ## Project rules
 - Voting logic lives in OO domain classes under `src/domain/` (UI only calls them) — mirrors the course's POO/Java Swing requirement.
 - Persistence goes through the `RepositorioVotos` interface; the local repository is a labeled demo fallback until the cloud database is configured — the spec forbids silently swapping the database.
-- Keep the standalone Java domain in `urna-cidada-backend/` as a Java 17 Maven library, independent of React and HTTP frameworks, so Swing can reuse the same rules; persistence is injected through its `RepositorioVotos` interface, never an implicit replacement database.
+- Keep `urna-cidada-backend/` as an externally deployed Java 21 Spring Boot application; its domain remains framework-independent for Swing reuse, with persistence injected through `RepositorioVotos`, because the web host cannot serve a JVM.
+- The REST finalization service replays submitted choices through the existing Java domain and writes only through transactional Firestore; React's existing state machine is presentation/demo behavior, never the authority for accepted votes.
