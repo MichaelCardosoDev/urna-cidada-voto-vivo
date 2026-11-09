@@ -13,8 +13,8 @@ import org.springframework.web.cors.*;
 
 @Configuration
 public class SecurityConfig {
-    @Bean public SecurityFilterChain security(HttpSecurity http, FirebaseProtectionFilter filter) throws Exception {
-        return http.cors(cors -> {}).csrf(csrf -> csrf.disable())
+    @Bean public SecurityFilterChain security(HttpSecurity http, FirebaseProtectionFilter filter, CorsConfigurationSource corsSource) throws Exception {
+        return http.cors(cors -> cors.configurationSource(corsSource)).csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()

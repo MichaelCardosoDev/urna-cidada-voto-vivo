@@ -26,7 +26,7 @@ public class FirebaseProtectionFilter extends OncePerRequestFilter {
         this.apps = apps; this.appCheckRequired = required;
     }
     @Override protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
-        String path = req.getServletPath();
+        String path = req.getRequestURI().substring(req.getContextPath().length());
         if (path.startsWith("/api/admin/") && !req.getMethod().equals("OPTIONS")) {
             String authorization = req.getHeader("Authorization");
             if (authorization == null || !authorization.startsWith("Bearer ")) { reject(res, 401); return; }
