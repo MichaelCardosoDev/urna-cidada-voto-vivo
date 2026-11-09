@@ -1,6 +1,6 @@
 # Roadmap
 - [x] Fase 1: página inicial, urna interativa, 2 cargos, candidatos fictícios, testes
-- [ ] Integração Firebase: receber configuração Web e definição de dados de perfil dos educadores — aguardando usuário
+- [ ] Integração Firebase: receber bloco firebaseConfig completo — aguardando usuário; educadores terão apenas acesso Email/Senha, sem perfil adicional
 - [ ] Integrar Firebase SDK, Firestore e Authentication Email/Senha; estudantes sem cadastro pessoal
 - [ ] Persistência anônima por RepositorioVotos: validação, contagens atômicas, idempotência, erros e confirmação de gravação na nuvem
 - [ ] Segurança Firebase: regras de acesso, avaliação de App Check e operações de backend sem escrita direta nas contagens
