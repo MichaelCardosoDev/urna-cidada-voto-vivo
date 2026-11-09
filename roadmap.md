@@ -1,8 +1,9 @@
 # Roadmap
-- [ ] Migrar Maven para Spring Boot Java 21, API REST, validação, segurança e OpenAPI
-- [ ] Adaptador Firestore Java com ADC, emulador, transações atômicas e idempotência
-- [ ] Integrar urna React via VITE_API_BASE_URL preservando interface e modo demo explícito
-- [ ] Executar mvn clean verify, regressões frontend e testes Firebase Emulator; documentar evidências e execução PowerShell
+- [x] Migrar Maven para Spring Boot Java 21, API REST, validação, segurança e OpenAPI
+- [x] Adaptador Firestore Java com ADC, emulador, transações atômicas e idempotência — 5 testes de emulador aprovados
+- [x] Cliente REST da urna via VITE_API_BASE_URL, catálogo Java, tratamento de erros e demo explícito
+- [ ] Integração React → Java → Firebase real e emissão App Check — aguarda configuração Web, reCAPTCHA e servidor Java HTTPS externo
+- [x] Executar mvn clean verify, regressões frontend e Firebase Emulator; evidências em VALIDACAO.md e execução PowerShell no README
 - [x] Criar módulo Maven Java com domínio POO e testes JUnit 5 de validação, transição de cargos, finalização e serviço — 34 testes Java e 8 testes da Fase 1 passaram
 - [x] Fase 1: página inicial, urna interativa, 2 cargos, candidatos fictícios, testes
 - [ ] Integração Firebase: receber bloco firebaseConfig completo — aguardando usuário; educadores terão apenas acesso Email/Senha, sem perfil adicional
