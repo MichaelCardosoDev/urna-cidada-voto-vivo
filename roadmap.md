@@ -1,18 +1,11 @@
-# Roadmap
-- [x] Migrar Maven para Spring Boot Java 21, API REST, validação, segurança e OpenAPI
-- [x] Adaptador Firestore Java com ADC, emulador, transações atômicas e idempotência — 5 testes de emulador aprovados
-- [x] Cliente REST da urna via VITE_API_BASE_URL, catálogo Java, tratamento de erros e demo explícito
-- [ ] Integração React → Java → Firebase real e emissão App Check — aguarda configuração Web, reCAPTCHA e servidor Java HTTPS externo
-- [x] Executar mvn clean verify, regressões frontend e Firebase Emulator; evidências em VALIDACAO.md e execução PowerShell no README
-- [x] Criar módulo Maven Java com domínio POO e testes JUnit 5 de validação, transição de cargos, finalização e serviço — 34 testes Java e 8 testes da Fase 1 passaram
-- [x] Fase 1: página inicial, urna interativa, 2 cargos, candidatos fictícios, testes
-- [ ] Integração Firebase: receber bloco firebaseConfig completo — aguardando usuário; educadores terão apenas acesso Email/Senha, sem perfil adicional
-- [ ] Integrar Firebase SDK, Firestore e Authentication Email/Senha; estudantes sem cadastro pessoal
-- [ ] Persistência anônima por RepositorioVotos: validação, contagens atômicas, idempotência, erros e confirmação de gravação na nuvem
-- [ ] Segurança Firebase: regras de acesso, avaliação de App Check e operações de backend sem escrita direta nas contagens
-- [ ] Verificar Firebase real: gravação, contagens, duplicidade, permissões e recuperação de falhas; preservar testes da Fase 1
-- [ ] Apresentar entregas, resultados dos testes e configuração manual Firebase antes de iniciar a Fase 2
-- [ ] Fase 2: eleições, votos válidos/brancos/nulos, fake news/deepfakes e quiz com explicações — depende da integração Firebase verificada
-- [ ] Apresentar testes funcionais da Fase 2 antes de iniciar a Fase 3
-- [ ] Fase 3: painel educador, oficinas, questionários pré/pós, indicadores, relatórios CSV/PDF e testes funcionais
-- [ ] Fase 4: documentação acadêmica (diagrama de classes, Java Swing, README)
+# Roadmap — entrega acadêmica Java
+
+O documento de finalização substitui as fases antigas de quiz, IA e painel educador. React permanece complementar.
+
+- [x] Preservar backend Spring Boot Java 21, domínio POO, API e adaptador Firestore existentes
+- [ ] Criar módulo Swing reutilizando o domínio, cliente HTTP, votação completa, falhas e nova simulação
+- [ ] Adicionar educação digital, página inicial, sobre e avatares fictícios
+- [ ] Executar clean verify nos módulos, regressões existentes e integração Swing → API → Firestore Emulator
+- [ ] Preparar scripts Windows, JAR executável e documentação acadêmica com roteiro de apresentação
+- [ ] Validar Firebase real — depende do projeto Firebase e ADC privados do usuário
+- [ ] Validar no Windows — depende de computador Windows com Java 21/Maven e configuração Firebase
