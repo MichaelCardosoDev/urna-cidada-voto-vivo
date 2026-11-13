@@ -23,8 +23,10 @@ class DesktopFirestoreTest {
         JsonNode before = totals(); ApiClient api = new ApiClient("http://127.0.0.1:8081", null);
         UrnaFrame f = SwingTest.edt(() -> { Tema.aplicar(); UrnaFrame frame = new UrnaFrame(api); frame.setVisible(true); return frame; });
         try {
+            capture(f, "inicio");
             click(f, "INICIAR"); SwingTest.await(() -> f.controller() != null);
-            for (String d : new String[]{"1","2","3","4"}) click(f,d); click(f,"CONFIRMA"); click(f,"BRANCO"); click(f,"CONFIRMA");
+            for (String d : new String[]{"1","2","3","4"}) click(f,d);
+            capture(f, "candidato"); click(f,"CONFIRMA"); click(f,"BRANCO"); click(f,"CONFIRMA");
             SwingTest.await(() -> f.mensagemRegistro().contains("EMULADOR"));
             var controller = SwingTest.edt(f::controller); assertFalse(controller.enviar(api).nuvem()); // repetição da mesma cédula
             JsonNode one = totals(); assertEquals(value(before,"simulacoes") + 1, value(one,"simulacoes")); assertEquals(value(before,"deputado-federal_1234") + 1, value(one,"deputado-federal_1234")); assertEquals(value(before,"presidente_branco") + 1, value(one,"presidente_branco"));
@@ -33,6 +35,10 @@ class DesktopFirestoreTest {
             assertEquals(value(before,"simulacoes") + 2, value(two,"simulacoes")); assertEquals(value(before,"deputado-federal_nulo") + 1, value(two,"deputado-federal_nulo")); assertEquals(value(before,"presidente_11") + 1, value(two,"presidente_11"));
             String path = System.getProperty("desktop.screenshot"); if (path != null) SwingTest.edt(() -> { var image = new java.awt.image.BufferedImage(f.getWidth(), f.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB); var g = image.createGraphics(); f.paint(g); g.dispose(); javax.imageio.ImageIO.write(image,"png",new java.io.File(path)); return null; });
         } finally { SwingTest.edt(() -> { f.dispose(); return null; }); }
+    }
+    void capture(UrnaFrame f, String stage) throws Exception {
+        String path = System.getProperty("desktop.screenshot"); if (path == null) return;
+        SwingTest.edt(() -> { var image = new java.awt.image.BufferedImage(f.getWidth(), f.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB); var g = image.createGraphics(); f.paint(g); g.dispose(); javax.imageio.ImageIO.write(image,"png",new java.io.File(path.replace(".png", "-" + stage + ".png"))); return null; });
     }
     void click(UrnaFrame f, String name) throws Exception { SwingTest.edt(() -> { f.botao(name).doClick(); return null; }); }
 }

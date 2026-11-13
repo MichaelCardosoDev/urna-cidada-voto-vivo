@@ -16,7 +16,10 @@ public final class Tema {
         JButton b = new JButton(texto); b.setBackground(fundo);
         b.setForeground(fundo.equals(AZUL) || fundo.equals(VERDE) ? BRANCO : TEXTO);
         b.setFont(new Font("SansSerif", Font.BOLD, 16)); b.setFocusPainted(true);
-        b.setPreferredSize(new Dimension(170, 48)); b.setOpaque(true); return b;
+        b.setContentAreaFilled(false);
+        b.setPreferredSize(new Dimension(Math.max(170, b.getFontMetrics(b.getFont()).stringWidth(texto) + 36), 48));
+        b.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(fundo.equals(BRANCO) ? AZUL : fundo), BorderFactory.createEmptyBorder(10, 16, 10, 16)));
+        b.setOpaque(true); return b;
     }
     public static JPanel painel() { JPanel p = new JPanel(); p.setBackground(FUNDO); return p; }
 }

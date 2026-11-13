@@ -36,3 +36,4 @@ use the editor.
 - The REST finalization service replays submitted choices through the existing Java domain and writes only through transactional Firestore; React's existing state machine is presentation/demo behavior, never the authority for accepted votes.
 - Package the existing backend domain as a domain-only Maven classifier consumed by the desktop module, so Swing reuses the exact framework-independent classes without bundling Spring or duplicating business rules.
 - Swing loads the catalog and submits ballots over HTTP off the EDT; retain raw null-vote input only for server replay and reuse the same ballot ID on retries, so UI remains responsive and Firestore remains the recording authority.
+- Resolve FirebaseApp through ObjectProvider when creating Firestore rather than a lazy class proxy, because Firebase Admin initialization must work in the actual Spring context, not only mocked repository tests.

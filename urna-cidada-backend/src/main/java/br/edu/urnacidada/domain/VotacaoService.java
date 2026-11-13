@@ -27,6 +27,11 @@ public final class VotacaoService {
             enviadas.add(idCedula);
             return new ResultadoEnvio(true, repositorio.isNuvem(), null);
         } catch (Exception erro) {
+            // Log técnico sem escolhas, números, identificador de cédula ou credenciais.
+            Throwable causa = erro;
+            while (causa.getCause() != null && causa.getCause() != causa) causa = causa.getCause();
+            System.getLogger(VotacaoService.class.getName()).log(System.Logger.Level.WARNING,
+                    "Registro recusado pelo repositório: " + erro.getClass().getSimpleName() + " / " + causa.getClass().getSimpleName());
             return falha("Sua votação não foi confirmada. Tente novamente com a mesma cédula.");
         }
     }

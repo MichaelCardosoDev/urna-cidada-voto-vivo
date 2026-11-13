@@ -3,9 +3,9 @@
 O documento de finalização substitui as fases antigas de quiz, IA e painel educador. React permanece complementar.
 
 - [x] Preservar backend Spring Boot Java 21, domínio POO, API e adaptador Firestore existentes
-- [ ] Criar módulo Swing reutilizando o domínio, cliente HTTP, votação completa, falhas e nova simulação
-- [ ] Adicionar educação digital, página inicial, sobre e avatares fictícios
-- [ ] Executar clean verify nos módulos, regressões existentes e integração Swing → API → Firestore Emulator
-- [ ] Preparar scripts Windows, JAR executável e documentação acadêmica com roteiro de apresentação
+- [x] Criar módulo Swing reutilizando o domínio, cliente HTTP, votação completa, falhas e nova simulação
+- [x] Adicionar educação digital, página inicial, sobre e avatares fictícios
+- [x] Executar clean verify nos módulos e integração Swing → API → Firestore Emulator; 70 casos Java distintos aprovados
+- [x] Preparar scripts Windows, JAR executável e documentação acadêmica com roteiro de apresentação
 - [ ] Validar Firebase real — depende do projeto Firebase e ADC privados do usuário
 - [ ] Validar no Windows — depende de computador Windows com Java 21/Maven e configuração Firebase
