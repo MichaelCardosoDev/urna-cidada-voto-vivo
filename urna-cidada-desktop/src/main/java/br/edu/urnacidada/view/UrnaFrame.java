@@ -3,6 +3,7 @@ package br.edu.urnacidada.view;
 import br.edu.urnacidada.client.ApiClient;
 import br.edu.urnacidada.controller.VotacaoController;
 import br.edu.urnacidada.domain.*;
+import br.edu.urnacidada.audio.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
@@ -23,9 +24,14 @@ public final class UrnaFrame extends JFrame {
     private final JButton retry = Tema.botao("TENTAR REGISTRO NOVAMENTE", Tema.AZUL), nova = Tema.botao("NOVA SIMULAÇÃO", Tema.VERDE);
     private final java.util.Map<String, JButton> buttons = new java.util.HashMap<>();
     private boolean enviando;
+    private final FinalizacaoSonora somFinalizacao;
 
     public UrnaFrame(ApiClient api) {
+        this(api, SomFinalizacao::tocar);
+    }
+    public UrnaFrame(ApiClient api, Runnable reproduzirSom) {
         super("URNA CIDADÃ — UNIJORGE"); this.api = api;
+        somFinalizacao = new FinalizacaoSonora(reproduzirSom);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); setMinimumSize(new Dimension(940, 700)); setSize(1100, 780); setLocationRelativeTo(null);
         pages.setLayout(cards);
         pages.add(inicio(), "inicio"); pages.add(votacao(), "votar"); pages.add(finalizacao(), "fim"); pages.add(educacao(), "educacao");
@@ -116,11 +122,14 @@ public final class UrnaFrame extends JFrame {
     }
     private void enviar() {
         if (controller == null || enviando) return;
+        String cedulaEnvio = controller.idCedula();
         enviando = true; retry.setEnabled(false); nova.setEnabled(false); iniciar.setEnabled(false); fimStatus.setText("Simulação concluída localmente. Aguardando confirmação do registro…");
         new SwingWorker<ApiClient.Recibo, Void>() {
             protected ApiClient.Recibo doInBackground() throws Exception { return controller.enviar(api); }
             protected void done() {
-                try { var r = get(); fimStatus.setText(r.nuvem() ? "Registro confirmado no Firebase Cloud Firestore." : "Registro confirmado no EMULADOR — ambiente de testes, não nuvem real."); retry.setVisible(false); }
+                try { var r = get(); fimStatus.setText(r.nuvem() ? "Registro confirmado no Firebase Cloud Firestore." : "Registro confirmado no EMULADOR — ambiente de testes, não nuvem real."); retry.setVisible(false);
+                    somFinalizacao.confirmar(cedulaEnvio, controller.urna().getEstado().fase() == UrnaEletronica.Fase.FIM, r.ok());
+                }
                 catch (Exception e) { fimStatus.setText("Simulação concluída localmente; registro pendente ou falhou. Tente novamente."); retry.setVisible(true); }
                 finally { enviando = false; retry.setEnabled(true); nova.setEnabled(true); iniciar.setEnabled(true); }
             }

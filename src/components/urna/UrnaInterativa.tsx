@@ -6,15 +6,16 @@ import { UrnaEletronica } from "@/domain/modelo";
 import { RepositorioLocal, ServicoVotacao, type ResultadoEnvio } from "@/domain/servico";
 import { cn } from "@/lib/utils";
 import { RepositorioApi } from "@/domain/repositorio-api";
+import { criarAudioFinalizacao, FinalizacaoSonora } from "@/lib/som-finalizacao";
 
 function useSom(ativo: boolean) {
   const ctx = useRef<AudioContext | null>(null);
   return useCallback(
-    (tipo: "tecla" | "confirma" | "fim") => {
+    (tipo: "tecla" | "confirma") => {
       if (!ativo || typeof window === "undefined") return;
       ctx.current ??= new AudioContext();
       const ac = ctx.current;
-      const seq = tipo === "tecla" ? [[880, 0.06]] : tipo === "confirma" ? [[660, 0.12], [990, 0.18]] : [[523, 0.15], [659, 0.15], [784, 0.4]];
+      const seq = tipo === "tecla" ? [[880, 0.06]] : [[660, 0.12], [990, 0.18]];
       let t = ac.currentTime;
       for (const [f, d] of seq) {
         if (f === undefined || d === undefined) continue;
@@ -54,6 +55,23 @@ export function UrnaInterativa() {
   }, [api]);
   const [, setTick] = useState(0);
   const [som, setSom] = useState(true);
+  const audioFim = useRef<HTMLAudioElement | null>(null);
+  const somAtivo = useRef(som);
+  somAtivo.current = som;
+  const finalizacaoSonora = useRef(new FinalizacaoSonora(() => {
+    if (!somAtivo.current || !audioFim.current) return;
+    audioFim.current.muted = false;
+    audioFim.current.currentTime = 0;
+    return audioFim.current.play();
+  }));
+  const prepararAudio = () => {
+    if (!som || audioFim.current) return;
+    const audio = criarAudioFinalizacao();
+    audioFim.current = audio;
+    // Desbloqueio silencioso durante o gesto do usuário; respeita recusa do navegador.
+    audio.muted = true;
+    void audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
+  };
   const [cedula, setCedula] = useState(novaCedula);
   const [envio, setEnvio] = useState<"idle" | "enviando" | ResultadoEnvio>("idle");
   const travado = useRef(false);
@@ -68,6 +86,7 @@ export function UrnaInterativa() {
     setEnvio("enviando");
     const r = await servico.enviar(cedula, urna.getEscolhas());
     setEnvio(r);
+    finalizacaoSonora.current.confirmar(cedula, urna.getEstado().fase === "fim", r.ok);
   }, [servico, cedula, urna]);
 
   const acao = useCallback(
@@ -82,7 +101,7 @@ export function UrnaInterativa() {
         if (previa.tipo === "nulo" && cargo) api?.guardarNumeroNulo(cargo.id, estado.fase === "votando" ? estado.digitado : "");
         const r = urna.confirmar();
         if (r) {
-          if (urna.getEstado().fase === "fim") { tocar("fim"); void enviar(); }
+          if (urna.getEstado().fase === "fim") { prepararAudio(); void enviar(); }
           else tocar("confirma");
         }
         setTimeout(() => { travado.current = false; }, 400);

@@ -9,3 +9,5 @@ O documento de finalização substitui as fases antigas de quiz, IA e painel edu
 - [x] Preparar scripts Windows, JAR executável e documentação acadêmica com roteiro de apresentação
 - [ ] Validar Firebase real — depende do projeto Firebase e ADC privados do usuário
 - [ ] Validar no Windows — depende de computador Windows com Java 21/Maven e configuração Firebase
+- [x] Preparar som de finalização Java/React: disparo único, somente registro positivo, falhas isoladas; testes e votação completa verificados
+- [ ] Som PILILI original — WAV autorizado, inclusão no JAR e validação audível dependem de arquivo fornecido pelo usuário
