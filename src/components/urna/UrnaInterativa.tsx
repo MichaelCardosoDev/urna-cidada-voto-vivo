@@ -100,6 +100,8 @@ export function UrnaInterativa() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // Enter ativa o controle focado; fora dos controles, confirma o voto.
+      if (e.key === "Enter" && e.target instanceof Element && e.target.closest("button, a, select, [role='button'], [contenteditable='true']")) return;
       if (/^\d$/.test(e.key)) acao(e.key);
       else if (e.key === "Enter") { e.preventDefault(); acao("confirma"); }
       else if (e.key === "Backspace" || e.key === "Delete") acao("corrige");
