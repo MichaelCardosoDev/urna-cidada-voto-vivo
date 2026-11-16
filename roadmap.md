@@ -11,3 +11,8 @@ O documento de finalização substitui as fases antigas de quiz, IA e painel edu
 - [ ] Validar no Windows — depende de computador Windows com Java 21/Maven e configuração Firebase
 - [x] Preparar som de finalização Java/React: disparo único, somente registro positivo, falhas isoladas; testes e votação completa verificados
 - [ ] Som PILILI original — WAV autorizado, inclusão no JAR e validação audível dependem de arquivo fornecido pelo usuário
+
+## Conteúdo educativo web solicitado
+- [ ] Preencher somente Aprender, Fake News e Questionário com cartões acessíveis
+- [ ] Implementar jogo de três situações e questionário antes/depois apenas em memória
+- [ ] Testar computador/celular, links e regressões de votação/áudio

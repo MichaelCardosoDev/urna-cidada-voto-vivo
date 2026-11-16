@@ -39,3 +39,4 @@ use the editor.
 - Resolve FirebaseApp through ObjectProvider when creating Firestore rather than a lazy class proxy, because Firebase Admin initialization must work in the actual Spring context, not only mocked repository tests.
 - Finalization audio is presentation-only, attempted once per successfully recorded completed ballot; Java loads an authorized classpath WAV off the EDT and web handles autoplay rejection without affecting voting.
 - Browser keypad sounds use a guarded audio helper; missing APIs and device failures must not interrupt button actions or final vote submission.
+- Web educational activities use component-local state and a separate content module; no answers are persisted or linked to ballots, keeping the workshop independent of voting.
