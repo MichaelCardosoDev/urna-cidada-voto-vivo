@@ -7,31 +7,15 @@ import { RepositorioLocal, ServicoVotacao, type ResultadoEnvio } from "@/domain/
 import { cn } from "@/lib/utils";
 import { RepositorioApi } from "@/domain/repositorio-api";
 import { criarAudioFinalizacao, FinalizacaoSonora } from "@/lib/som-finalizacao";
+import { criarSomTeclas } from "@/lib/som-teclas";
 
 function useSom(ativo: boolean) {
-  const ctx = useRef<AudioContext | null>(null);
+  const tocar = useMemo(() => criarSomTeclas(), []);
   return useCallback(
     (tipo: "tecla" | "confirma") => {
-      if (!ativo || typeof window === "undefined") return;
-      ctx.current ??= new AudioContext();
-      const ac = ctx.current;
-      const seq = tipo === "tecla" ? [[880, 0.06]] : [[660, 0.12], [990, 0.18]];
-      let t = ac.currentTime;
-      for (const [f, d] of seq) {
-        if (f === undefined || d === undefined) continue;
-        const o = ac.createOscillator();
-        const g = ac.createGain();
-        o.type = "square";
-        o.frequency.value = f;
-        g.gain.setValueAtTime(0.06, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(g).connect(ac.destination);
-        o.start(t);
-        o.stop(t + d);
-        t += d;
-      }
+      if (ativo) tocar(tipo);
     },
-    [ativo],
+    [ativo, tocar],
   );
 }
 
@@ -66,11 +50,13 @@ export function UrnaInterativa() {
   }));
   const prepararAudio = () => {
     if (!som || audioFim.current) return;
-    const audio = criarAudioFinalizacao();
-    audioFim.current = audio;
-    // Desbloqueio silencioso durante o gesto do usuário; respeita recusa do navegador.
-    audio.muted = true;
-    void audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
+    try {
+      const audio = criarAudioFinalizacao();
+      audioFim.current = audio;
+      // Desbloqueio silencioso durante o gesto do usuário; respeita recusa do navegador.
+      audio.muted = true;
+      void audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
+    } catch { /* Áudio indisponível não impede o envio do último voto. */ }
   };
   const [cedula, setCedula] = useState(novaCedula);
   const [envio, setEnvio] = useState<"idle" | "enviando" | ResultadoEnvio>("idle");

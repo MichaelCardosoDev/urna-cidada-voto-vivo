@@ -38,3 +38,4 @@ use the editor.
 - Swing loads the catalog and submits ballots over HTTP off the EDT; retain raw null-vote input only for server replay and reuse the same ballot ID on retries, so UI remains responsive and Firestore remains the recording authority.
 - Resolve FirebaseApp through ObjectProvider when creating Firestore rather than a lazy class proxy, because Firebase Admin initialization must work in the actual Spring context, not only mocked repository tests.
 - Finalization audio is presentation-only, attempted once per successfully recorded completed ballot; Java loads an authorized classpath WAV off the EDT and web handles autoplay rejection without affecting voting.
+- Browser keypad sounds use a guarded audio helper; missing APIs and device failures must not interrupt button actions or final vote submission.
