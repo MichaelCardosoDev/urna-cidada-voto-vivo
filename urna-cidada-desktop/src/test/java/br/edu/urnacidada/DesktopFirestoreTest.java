@@ -25,14 +25,14 @@ class DesktopFirestoreTest {
         try {
             capture(f, "inicio");
             click(f, "INICIAR"); SwingTest.await(() -> f.controller() != null);
-            for (String d : new String[]{"1","2","3","4"}) click(f,d);
+            for (String d : new String[]{"3","8","0","1"}) click(f,d);
             capture(f, "candidato"); click(f,"CONFIRMA"); click(f,"BRANCO"); click(f,"CONFIRMA");
             SwingTest.await(() -> f.mensagemRegistro().contains("EMULADOR"));
             var controller = SwingTest.edt(f::controller); assertFalse(controller.enviar(api).nuvem()); // repetição da mesma cédula
-            JsonNode one = totals(); assertEquals(value(before,"simulacoes") + 1, value(one,"simulacoes")); assertEquals(value(before,"deputado-federal_1234") + 1, value(one,"deputado-federal_1234")); assertEquals(value(before,"presidente_branco") + 1, value(one,"presidente_branco"));
-            click(f,"NOVA"); for (int i=0;i<4;i++) click(f,"9"); click(f,"CONFIRMA"); click(f,"1"); click(f,"1"); click(f,"CONFIRMA");
+            JsonNode one = totals(); assertEquals(value(before,"simulacoes") + 1, value(one,"simulacoes")); assertEquals(value(before,"deputado-federal_3801") + 1, value(one,"deputado-federal_3801")); assertEquals(value(before,"presidente_branco") + 1, value(one,"presidente_branco"));
+            click(f,"NOVA"); for (int i=0;i<4;i++) click(f,"9"); click(f,"CONFIRMA"); click(f,"3"); click(f,"8"); click(f,"CONFIRMA");
             SwingTest.await(() -> f.mensagemRegistro().contains("EMULADOR")); JsonNode two = totals();
-            assertEquals(value(before,"simulacoes") + 2, value(two,"simulacoes")); assertEquals(value(before,"deputado-federal_nulo") + 1, value(two,"deputado-federal_nulo")); assertEquals(value(before,"presidente_11") + 1, value(two,"presidente_11"));
+            assertEquals(value(before,"simulacoes") + 2, value(two,"simulacoes")); assertEquals(value(before,"deputado-federal_nulo") + 1, value(two,"deputado-federal_nulo")); assertEquals(value(before,"presidente_38") + 1, value(two,"presidente_38"));
             String path = System.getProperty("desktop.screenshot"); if (path != null) SwingTest.edt(() -> { var image = new java.awt.image.BufferedImage(f.getWidth(), f.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB); var g = image.createGraphics(); f.paint(g); g.dispose(); javax.imageio.ImageIO.write(image,"png",new java.io.File(path)); return null; });
         } finally { SwingTest.edt(() -> { f.dispose(); return null; }); }
     }

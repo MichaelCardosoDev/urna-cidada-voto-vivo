@@ -15,7 +15,7 @@ class VotacaoControllerTest {
     @Test void quatroEDoisDigitosComTransicaoEFinalizacao() {
         digits("123"); assertFalse(c.confirmar()); assertEquals(0, c.urna().getEstado().etapa());
         digits("4"); assertTrue(c.confirmar()); assertEquals("presidente", c.urna().cargoAtual().orElseThrow().getId());
-        digits("1"); assertFalse(c.confirmar()); digits("1"); assertTrue(c.confirmar()); assertEquals(UrnaEletronica.Fase.FIM, c.urna().getEstado().fase());
+        digits("1"); assertFalse(c.confirmar()); digits("2"); assertTrue(c.confirmar()); assertEquals(UrnaEletronica.Fase.FIM, c.urna().getEstado().fase());
         assertEquals(TipoVoto.VALIDO, c.escolhas().getFirst().tipo()); assertFalse(c.confirmar());
     }
     @Test void brancoENuloPreservamEntradaSomenteParaApi() {

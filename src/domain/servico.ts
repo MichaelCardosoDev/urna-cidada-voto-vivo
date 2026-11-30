@@ -45,7 +45,7 @@ export class RepositorioLocal implements RepositorioVotos {
     if (ids.includes(id)) return;
     const totais = await this.obterTotais();
     for (const e of escolhas) {
-      const k = `${e.cargoId}:${e.tipo === "valido" ? e.numero : e.tipo}`;
+      const k = `${e.cargoId}:${e.tipo === "valido" ? e.numero : e.tipo === "legenda" ? `legenda_${e.numero}` : e.tipo}`;
       totais[k] = (totais[k] ?? 0) + 1;
     }
     totais["simulacoes"] = (totais["simulacoes"] ?? 0) + 1;

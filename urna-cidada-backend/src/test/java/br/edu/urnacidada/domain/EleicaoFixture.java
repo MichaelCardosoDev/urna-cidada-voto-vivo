@@ -8,7 +8,7 @@ final class EleicaoFixture {
         Cargo deputado = new CargoProporcional("dep", "Deputado Federal");
         deputado.adicionarCandidato(new Candidato("aurora", "Aurora Ventania", "1234", "dep", "Partido Horizonte Fictício", "PHF"));
         Cargo presidente = new CargoMajoritario("pres", "Presidente");
-        presidente.adicionarCandidato(new Candidato("luz", "Luz Estelar", "12", "pres", "Partido Jardim Fictício", "PJF"));
+        presidente.adicionarCandidato(new Candidato("luz", "Luz Estelar", "56", "pres", "Partido Jardim Fictício", "PJF"));
         return new Eleicao("Eleição educativa fictícia", List.of(deputado, presidente));
     }
     static void digitar(UrnaEletronica urna, String numero) {
@@ -18,7 +18,7 @@ final class EleicaoFixture {
         UrnaEletronica urna = new UrnaEletronica(criar());
         digitar(urna, "1234");
         urna.confirmar();
-        digitar(urna, "12");
+        digitar(urna, "56");
         urna.confirmar();
         return urna;
     }

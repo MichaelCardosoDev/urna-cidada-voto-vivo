@@ -22,8 +22,8 @@ class UrnaControllerTest {
     @MockitoBean RepositorioVotos repo;
     static final String VALID = """
         {"idCedula":"test-1","escolhas":[
-        {"cargoId":"deputado-federal","tipo":"VALIDO","numero":"1234"},
-        {"cargoId":"presidente","tipo":"VALIDO","numero":"11"}]}
+        {"cargoId":"deputado-federal","tipo":"VALIDO","numero":"3801"},
+        {"cargoId":"presidente","tipo":"VALIDO","numero":"38"}]}
         """;
     @Test void healthNaoAfirmaConexaoFirebase() throws Exception {
         mvc.perform(get("/api/health")).andExpect(status().isOk()).andExpect(jsonPath("$.persistencia").value("nao-verificada"));
@@ -36,7 +36,7 @@ class UrnaControllerTest {
         mvc.perform(get("/api/candidatos")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(7));
     }
     @Test void encontraCandidatoFicticio() throws Exception {
-        mvc.perform(get("/api/candidatos/deputado-federal/1234")).andExpect(status().isOk())
+        mvc.perform(get("/api/candidatos/deputado-federal/3801")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Aurora Ventania"));
     }
     @Test void candidatoInexistenteRetorna404() throws Exception {
@@ -46,10 +46,10 @@ class UrnaControllerTest {
         when(repo.isNuvem()).thenReturn(true);
         mvc.perform(post("/api/votacoes/finalizar").contentType("application/json").content(VALID))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ok").value(true)).andExpect(jsonPath("$.nuvem").value(true));
-        verify(repo).registrarCedula(eq("test-1"), argThat(v -> v.size() == 2 && v.get(0).numero().equals("1234")));
+        verify(repo).registrarCedula(eq("test-1"), argThat(v -> v.size() == 2 && v.get(0).numero().equals("3801")));
     }
     @Test void rejeitaClassificacaoForjada() throws Exception {
-        mvc.perform(post("/api/votacoes/finalizar").contentType("application/json").content(VALID.replace("1234", "9999")))
+        mvc.perform(post("/api/votacoes/finalizar").contentType("application/json").content(VALID.replace("3801", "9999")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(repo);
     }

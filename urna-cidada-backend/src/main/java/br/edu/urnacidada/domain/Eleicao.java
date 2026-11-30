@@ -14,6 +14,13 @@ public final class Eleicao {
         if (this.cargos.stream().map(Cargo::getId).distinct().count() != this.cargos.size()) {
             throw new IllegalArgumentException("Cargo duplicado.");
         }
+        // Um partido tem o mesmo número em todos os cargos, como na urna real.
+        List<Partido> partidos = this.cargos.stream().flatMap(c -> c.listarPartidos().stream()).distinct().toList();
+        for (Partido a : partidos) for (Partido b : partidos) {
+            if (a.numero().equals(b.numero()) != a.sigla().equals(b.sigla())) {
+                throw new IllegalArgumentException("Partido com números diferentes entre cargos: " + a.sigla() + "/" + b.sigla());
+            }
+        }
     }
 
     public String getTitulo() { return titulo; }

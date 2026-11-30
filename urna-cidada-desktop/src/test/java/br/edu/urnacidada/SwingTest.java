@@ -36,7 +36,7 @@ class SwingTest {
     @Test void votoValidoENovaVotacaoAposFalhaSemFalsoSucesso() throws Exception {
         start(); for (String d : new String[]{"1","2","3","4"}) click(d);
         assertEquals("Aurora Ventania", edt(() -> frame.controller().urna().previa().candidato().orElseThrow().getNome()));
-        click("CONFIRMA"); click("1"); click("1"); fixture.status = 503; click("CONFIRMA");
+        click("CONFIRMA"); click("1"); click("2"); fixture.status = 503; click("CONFIRMA");
         await(() -> frame.mensagemRegistro().contains("falhou")); String first = fixture.ultimoEnvio;
         assertEquals(0, sons.get());
         fixture.status = 200; click("RETRY"); await(() -> frame.mensagemRegistro().contains("EMULADOR")); assertEquals(first, fixture.ultimoEnvio);

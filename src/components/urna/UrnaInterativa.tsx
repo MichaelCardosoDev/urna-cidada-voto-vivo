@@ -175,6 +175,17 @@ export function UrnaInterativa() {
                   <p>Partido: <strong>{previa.candidato.siglaPartido}</strong> — {previa.candidato.partido}</p>
                 </div>
               )}
+              {!previa.candidato && previa.partido && (
+                <div className="mt-4 text-lg">
+                  <p>Partido: <strong>{previa.partido.sigla}</strong> — {previa.partido.nome}</p>
+                </div>
+              )}
+              {previa.tipo === "legenda" && (
+                <div className="mt-4">
+                  {estado.fase === "votando" && estado.digitado.length === cargo?.digitos && <p className="font-bold">NÚMERO ERRADO</p>}
+                  <p className="font-display text-4xl font-extrabold">VOTO DE LEGENDA</p>
+                </div>
+              )}
               {previa.tipo === "nulo" && (
                 <div className="mt-4">
                   <p className="font-bold">NÚMERO ERRADO</p>
@@ -232,7 +243,10 @@ export function UrnaInterativa() {
               <li>Confira nome e partido na tela.</li>
               <li><strong>CONFIRMA</strong> registra; <strong>CORRIGE</strong> apaga.</li>
               <li><strong>BRANCO</strong> (com a tela vazia) vota em branco.</li>
-              <li>Número sem candidato vira voto <strong>nulo</strong>.</li>
+              {cargo?.aceitaVotoLegenda && (
+                <li>Só os 2 números do partido (ou número de candidato errado de partido existente) = voto de <strong>legenda</strong>.</li>
+              )}
+              <li>Número sem candidato{cargo?.aceitaVotoLegenda ? " nem partido" : ""} vira voto <strong>nulo</strong>.</li>
             </ol>
             <p className="mt-3 text-xs text-muted-foreground">Teclado físico: números, Enter = confirma, Backspace = corrige, B = branco.</p>
           </div>

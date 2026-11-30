@@ -51,7 +51,7 @@ export class RepositorioApi implements RepositorioVotos {
     const response = await this.request("/api/votacoes/finalizar", {
       method: "POST", headers,
       body: JSON.stringify({ idCedula, escolhas: escolhas.map(e => ({ cargoId: e.cargoId, tipo: e.tipo.toUpperCase(),
-        ...(e.tipo === "valido" ? { numero: e.numero } : e.tipo === "nulo" ? { numero: this.numerosNulos.get(e.cargoId) } : {}) })) }),
+        ...(e.tipo === "valido" || e.tipo === "legenda" ? { numero: e.numero } : e.tipo === "nulo" ? { numero: this.numerosNulos.get(e.cargoId) } : {}) })) }),
     });
     const result = z.object({ ok: z.literal(true), nuvem: z.boolean() }).safeParse(response);
     if (!result.success) throw new Error("O servidor não confirmou a gravação. Tente novamente.");

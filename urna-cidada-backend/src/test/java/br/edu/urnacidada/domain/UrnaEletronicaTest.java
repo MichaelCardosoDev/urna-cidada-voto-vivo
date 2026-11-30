@@ -20,8 +20,9 @@ class UrnaEletronicaTest {
         assertTrue(urna.getEscolhas().isEmpty());
     }
     @Test void votoIncompletoNaoAvancaCargo() {
-        EleicaoFixture.digitar(urna, "12");
+        EleicaoFixture.digitar(urna, "123");
         assertEquals(UrnaEletronica.TipoPrevia.INCOMPLETO, urna.previa().tipo());
+        assertEquals("PHF", urna.previa().partido().orElseThrow().sigla());
         assertTrue(urna.confirmar().isEmpty());
         assertEquals(0, urna.getEstado().etapa());
     }
@@ -67,9 +68,42 @@ class UrnaEletronicaTest {
         assertEquals(TipoVoto.NULO, voto.tipo());
         assertNull(voto.numero());
     }
-    @Test void candidatoInativoViraNulo() {
+    @Test void candidatoInativoDoProporcionalVaiParaLegendaDoPartido() {
         urna.getEleicao().getCargo(0).buscarPorNumero("1234").orElseThrow().desativar();
         EleicaoFixture.digitar(urna, "1234");
+        EscolhaRegistrada voto = urna.confirmar().orElseThrow();
+        assertEquals(TipoVoto.LEGENDA, voto.tipo());
+        assertEquals("12", voto.numero());
+    }
+    @Test void doisDigitosDoPartidoNoProporcionalSaoVotoDeLegenda() {
+        EleicaoFixture.digitar(urna, "12");
+        var previa = urna.previa();
+        assertEquals(UrnaEletronica.TipoPrevia.LEGENDA, previa.tipo());
+        assertEquals("PHF", previa.partido().orElseThrow().sigla());
+        assertTrue(previa.candidato().isEmpty());
+        EscolhaRegistrada voto = urna.confirmar().orElseThrow();
+        assertEquals(TipoVoto.LEGENDA, voto.tipo());
+        assertEquals("12", voto.numero());
+        assertEquals(1, urna.getEstado().etapa());
+    }
+    @Test void numeroDeCandidatoErradoComPartidoExistenteViraLegenda() {
+        EleicaoFixture.digitar(urna, "1299");
+        assertEquals(UrnaEletronica.TipoPrevia.LEGENDA, urna.previa().tipo());
+        assertEquals("12", urna.confirmar().orElseThrow().numero());
+    }
+    @Test void doisDigitosDePartidoInexistenteNaoConfirmam() {
+        EleicaoFixture.digitar(urna, "99");
+        assertEquals(UrnaEletronica.TipoPrevia.INCOMPLETO, urna.previa().tipo());
+        assertFalse(urna.podeConfirmar());
+    }
+    @Test void validoMostraCandidatoEPartido() {
+        EleicaoFixture.digitar(urna, "1234");
+        assertEquals("PHF", urna.previa().partido().orElseThrow().sigla());
+    }
+    @Test void majoritarioNaoTemVotoDeLegenda() {
+        urna.branco(); urna.confirmar();
+        EleicaoFixture.digitar(urna, "12"); // partido existe, mas sem candidato a Presidente
+        assertEquals(UrnaEletronica.TipoPrevia.NULO, urna.previa().tipo());
         assertEquals(TipoVoto.NULO, urna.confirmar().orElseThrow().tipo());
     }
     @Test void corrigeLimpaNumero() {

@@ -8,9 +8,12 @@ import java.util.Optional;
 /** Máquina de estados independente de tela, Swing, rede e persistência. */
 public final class UrnaEletronica {
     public enum Fase { VOTANDO, FIM }
-    public enum TipoPrevia { VAZIO, INCOMPLETO, VALIDO, BRANCO, NULO }
+    public enum TipoPrevia { VAZIO, INCOMPLETO, VALIDO, LEGENDA, BRANCO, NULO }
     public record Estado(Fase fase, int etapa, String digitado, boolean branco) { }
-    public record Previa(TipoPrevia tipo, Optional<Candidato> candidato) { }
+    /** O partido aparece assim que os dois primeiros dígitos correspondem a um partido, como na urna real. */
+    public record Previa(TipoPrevia tipo, Optional<Candidato> candidato, Optional<Partido> partido) {
+        Previa(TipoPrevia tipo) { this(tipo, Optional.empty(), Optional.empty()); }
+    }
 
     private final Eleicao eleicao;
     private Estado estado = new Estado(Fase.VOTANDO, 0, "", false);
@@ -41,18 +44,27 @@ public final class UrnaEletronica {
     }
 
     public Previa previa() {
-        if (estado.fase() == Fase.FIM) return new Previa(TipoPrevia.VAZIO, Optional.empty());
-        if (estado.branco()) return new Previa(TipoPrevia.BRANCO, Optional.empty());
-        if (estado.digitado().isEmpty()) return new Previa(TipoPrevia.VAZIO, Optional.empty());
+        if (estado.fase() == Fase.FIM) return new Previa(TipoPrevia.VAZIO);
+        if (estado.branco()) return new Previa(TipoPrevia.BRANCO);
+        String digitado = estado.digitado();
+        if (digitado.isEmpty()) return new Previa(TipoPrevia.VAZIO);
         Cargo cargo = eleicao.getCargo(estado.etapa());
-        if (estado.digitado().length() < cargo.getDigitos()) return new Previa(TipoPrevia.INCOMPLETO, Optional.empty());
-        Optional<Candidato> candidato = cargo.buscarPorNumero(estado.digitado());
-        return new Previa(candidato.isPresent() ? TipoPrevia.VALIDO : TipoPrevia.NULO, candidato);
+        Optional<Partido> partido = cargo.buscarPartido(digitado);
+        if (digitado.length() < cargo.getDigitos()) {
+            // Voto de legenda: só os dois dígitos do partido em cargo proporcional.
+            boolean legenda = cargo.aceitaVotoLegenda() && partido.isPresent() && digitado.length() == Partido.DIGITOS;
+            return new Previa(legenda ? TipoPrevia.LEGENDA : TipoPrevia.INCOMPLETO, Optional.empty(), partido);
+        }
+        Optional<Candidato> candidato = cargo.buscarPorNumero(digitado);
+        if (candidato.isPresent()) return new Previa(TipoPrevia.VALIDO, candidato, partido);
+        // Número de candidato errado com partido existente vai para a legenda (cargo proporcional).
+        if (cargo.aceitaVotoLegenda() && partido.isPresent()) return new Previa(TipoPrevia.LEGENDA, Optional.empty(), partido);
+        return new Previa(TipoPrevia.NULO);
     }
 
     public boolean podeConfirmar() {
         return switch (previa().tipo()) {
-            case VALIDO, BRANCO, NULO -> true;
+            case VALIDO, LEGENDA, BRANCO, NULO -> true;
             default -> false;
         };
     }
@@ -60,14 +72,14 @@ public final class UrnaEletronica {
     public Optional<EscolhaRegistrada> confirmar() {
         if (!podeConfirmar()) return Optional.empty();
         Cargo cargo = eleicao.getCargo(estado.etapa());
-        TipoVoto tipo = switch (previa().tipo()) {
-            case VALIDO -> TipoVoto.VALIDO;
-            case BRANCO -> TipoVoto.BRANCO;
-            case NULO -> TipoVoto.NULO;
+        Previa previa = previa();
+        EscolhaRegistrada escolha = switch (previa.tipo()) {
+            case VALIDO -> new EscolhaRegistrada(cargo.getId(), TipoVoto.VALIDO, estado.digitado());
+            case LEGENDA -> new EscolhaRegistrada(cargo.getId(), TipoVoto.LEGENDA, previa.partido().orElseThrow().numero());
+            case BRANCO -> new EscolhaRegistrada(cargo.getId(), TipoVoto.BRANCO, null);
+            case NULO -> new EscolhaRegistrada(cargo.getId(), TipoVoto.NULO, null);
             default -> throw new IllegalStateException("Prévia não confirmável.");
         };
-        EscolhaRegistrada escolha = new EscolhaRegistrada(cargo.getId(), tipo,
-                tipo == TipoVoto.VALIDO ? estado.digitado() : null);
         escolhas.add(escolha);
         int proxima = estado.etapa() + 1;
         estado = new Estado(proxima >= eleicao.getTotalEtapas() ? Fase.FIM : Fase.VOTANDO, proxima, "", false);

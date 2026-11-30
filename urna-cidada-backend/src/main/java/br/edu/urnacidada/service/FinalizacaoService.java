@@ -24,7 +24,7 @@ public class FinalizacaoService {
                 if (entrada.numero() != null) throw new IllegalArgumentException("Branco não deve conter número.");
                 urna.branco();
             } else {
-                if (!cargo.numeroValido(entrada.numero())) throw new IllegalArgumentException("Quantidade de dígitos inválida.");
+                if (!cargo.numeroConfirmavel(entrada.numero())) throw new IllegalArgumentException("Quantidade de dígitos inválida.");
                 entrada.numero().chars().forEach(d -> urna.digitar(String.valueOf((char) d)));
             }
             EscolhaRegistrada confirmada = urna.confirmar().orElseThrow(() -> new IllegalArgumentException("Voto incompleto."));
