@@ -3,7 +3,13 @@
  * Cada classe tem equivalente direto em Java (ver docs/ARQUITETURA.md).
  */
 
-export type TipoVoto = "valido" | "branco" | "nulo";
+export type TipoVoto = "valido" | "legenda" | "branco" | "nulo";
+
+/** Partido fictício: número = dois primeiros dígitos dos candidatos (como na urna real). */
+export interface Partido { numero: string; nome: string; sigla: string }
+export const DIGITOS_PARTIDO = 2;
+const partidoDe = (c: Candidato): Partido =>
+  ({ numero: c.numero.slice(0, DIGITOS_PARTIDO), nome: c.partido, sigla: c.siglaPartido });
 
 /** Candidato fictício — encapsula seus dados (somente leitura). */
 export class Candidato {
@@ -36,13 +42,27 @@ export abstract class Cargo {
   abstract get digitos(): number;
   abstract get sistema(): string;
   abstract descreverSistema(): string;
+  /** Só cargos proporcionais aceitam voto de legenda (voto apenas no partido). */
+  abstract get aceitaVotoLegenda(): boolean;
 
   adicionarCandidato(c: Candidato) {
     if (c.numero.length !== this.digitos) throw new Error(`Número inválido para ${this.nome}`);
     if (this.candidatos.some((x) => x.numero === c.numero)) throw new Error("Número duplicado");
+    const p = partidoDe(c);
+    if (this.listarPartidos().some((x) => (x.numero === p.numero) !== (x.sigla === p.sigla)))
+      throw new Error("Os dois primeiros dígitos devem ser o número do partido");
     this.candidatos.push(c);
   }
   listarCandidatos(): readonly Candidato[] { return this.candidatos.filter((c) => c.ativo); }
+  listarPartidos(): Partido[] {
+    const vistos = new Map<string, Partido>();
+    this.candidatos.forEach((c) => { const p = partidoDe(c); if (!vistos.has(p.numero)) vistos.set(p.numero, p); });
+    return [...vistos.values()];
+  }
+  buscarPartido(digitado: string): Partido | undefined {
+    if (digitado.length < DIGITOS_PARTIDO) return undefined;
+    return this.listarPartidos().find((p) => p.numero === digitado.slice(0, DIGITOS_PARTIDO));
+  }
   buscarPorNumero(numero: string): Candidato | undefined {
     return this.listarCandidatos().find((c) => c.numero === numero);
   }
@@ -53,14 +73,17 @@ export abstract class Cargo {
 export class CargoProporcional extends Cargo {
   get digitos() { return 4; }
   get sistema() { return "Proporcional"; }
+  get aceitaVotoLegenda() { return true; }
   descreverSistema() {
-    return "As vagas são distribuídas conforme os votos recebidos por partidos e candidatos.";
+    return "As vagas são distribuídas conforme os votos recebidos por partidos e candidatos. " +
+      "É possível votar só no partido (voto de legenda) digitando os dois primeiros números.";
   }
 }
 
 export class CargoMajoritario extends Cargo {
   get digitos() { return 2; }
   get sistema() { return "Majoritário"; }
+  get aceitaVotoLegenda() { return false; }
   descreverSistema() {
     return "Vence quem obtiver a maioria dos votos válidos (podendo haver segundo turno).";
   }
@@ -118,20 +141,26 @@ export class UrnaEletronica {
   }
 
   /** Classificação do que está na tela agora. */
-  previa(): { tipo: TipoVoto | "incompleto" | "vazio"; candidato?: Candidato } {
+  previa(): { tipo: TipoVoto | "incompleto" | "vazio"; candidato?: Candidato; partido?: Partido } {
     const cargo = this.cargoAtual();
     if (!cargo || this.estado.fase !== "votando") return { tipo: "vazio" };
     if (this.estado.branco) return { tipo: "branco" };
     const n = this.estado.digitado;
     if (n.length === 0) return { tipo: "vazio" };
-    if (n.length < cargo.digitos) return { tipo: "incompleto" };
+    const partido = cargo.buscarPartido(n);
+    if (n.length < cargo.digitos) {
+      const legenda = cargo.aceitaVotoLegenda && partido && n.length === DIGITOS_PARTIDO;
+      return { tipo: legenda ? "legenda" : "incompleto", partido };
+    }
     const c = cargo.buscarPorNumero(n);
-    return c ? { tipo: "valido", candidato: c } : { tipo: "nulo" };
+    if (c) return { tipo: "valido", candidato: c, partido };
+    if (cargo.aceitaVotoLegenda && partido) return { tipo: "legenda", partido };
+    return { tipo: "nulo" };
   }
 
   podeConfirmar() {
     const t = this.previa().tipo;
-    return t === "valido" || t === "branco" || t === "nulo";
+    return t === "valido" || t === "legenda" || t === "branco" || t === "nulo";
   }
 
   /** Retorna a escolha confirmada ou null quando não há o que confirmar. */
@@ -142,7 +171,9 @@ export class UrnaEletronica {
     const escolha: EscolhaRegistrada =
       p.tipo === "valido"
         ? { cargoId: cargo.id, tipo: "valido", numero: this.estado.digitado }
-        : { cargoId: cargo.id, tipo: p.tipo as TipoVoto };
+        : p.tipo === "legenda"
+          ? { cargoId: cargo.id, tipo: "legenda", numero: p.partido!.numero }
+          : { cargoId: cargo.id, tipo: p.tipo as TipoVoto };
     this.escolhas.push(escolha);
     const prox = this.estado.etapa + 1;
     this.estado =

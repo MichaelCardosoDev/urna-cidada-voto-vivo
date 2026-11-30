@@ -18,6 +18,7 @@ public final class UrnaFrame extends JFrame {
     private final JLabel cargo = new JLabel(), numero = new JLabel(), candidato = new JLabel(), partido = new JLabel(), previa = new JLabel();
     private final JLabel avatar = new JLabel(new AvatarIcon());
     private final JLabel fimStatus = new JLabel();
+    private final JLabel rodape = new JLabel();
     private final JTextArea catalogo = new JTextArea();
     private final JButton iniciar = Tema.botao("INICIAR VOTAÇÃO", Tema.VERDE);
     private final JButton confirma = Tema.botao("CONFIRMA", Tema.VERDE), branco = Tema.botao("BRANCO", Tema.BRANCO), corrige = Tema.botao("CORRIGE", Tema.LARANJA);
@@ -73,7 +74,7 @@ public final class UrnaFrame extends JFrame {
         cargo.setFont(new Font("SansSerif", Font.BOLD, 26)); display.add(cargo); display.add(Box.createVerticalStrut(20));
         numero.setFont(new Font("Monospaced", Font.BOLD, 38)); display.add(numero); display.add(Box.createVerticalStrut(16)); display.add(avatar);
         display.add(candidato); display.add(partido); display.add(Box.createVerticalStrut(20)); display.add(previa);
-        display.add(Box.createVerticalStrut(20)); display.add(new JLabel("Confira sua escolha antes de confirmar."));
+        display.add(Box.createVerticalStrut(20)); display.add(rodape);
         JPanel teclado = Tema.painel(); teclado.setLayout(new BorderLayout(8, 12)); JPanel digits = new JPanel(new GridLayout(4, 3, 8, 8));
         for (int i = 1; i <= 12; i++) {
             if (i == 10 || i == 12) { digits.add(new JLabel()); continue; }
@@ -90,7 +91,7 @@ public final class UrnaFrame extends JFrame {
     }
     private JPanel educacao() {
         JPanel p = vertical(); p.add(titulo("EDUCAÇÃO DIGITAL", 30));
-        JTextArea text = new JTextArea("O QUE É UMA ELEIÇÃO?\nÉ uma forma de escolher representantes por meio do voto. Participar exige informação e respeito às diferenças.\n\nCOMO FUNCIONA A URNA?\nNesta simulação, digite o número, confira o candidato e confirme. Primeiro Deputado Federal (4 dígitos), depois Presidente (2). A urna real é um equipamento específico; este projeto não reproduz sua segurança.\n\nVÁLIDO, BRANCO E NULO\nVálido: número de candidato cadastrado. Branco: opção BRANCO, sem escolher candidato. Nulo: número completo sem candidato cadastrado. Branco e nulo não são votos válidos e não são transferidos para quem está vencendo.\n\nFAKE NEWS\nSão informações falsas ou enganosas apresentadas como verdade. Podem manipular decisões e prejudicar pessoas.\n\nDEEPFAKES E IA\nImagem, áudio ou vídeo podem ser gerados ou alterados por inteligência artificial para imitar pessoas. Aparência convincente não prova autenticidade; IA também tem usos legítimos.\n\nANTES DE COMPARTILHAR\nConfira autor, fonte, data e contexto. Leia além da manchete, compare veículos confiáveis e procure a publicação original e agências de checagem. Desconfie de urgência e promessas exageradas. Se não puder verificar, não compartilhe. Para regras eleitorais reais, consulte o TSE.");
+        JTextArea text = new JTextArea("O QUE É UMA ELEIÇÃO?\nÉ uma forma de escolher representantes por meio do voto. Participar exige informação e respeito às diferenças.\n\nCOMO FUNCIONA A URNA?\nNesta simulação, digite o número, confira o candidato e confirme. Primeiro Deputado Federal (4 dígitos), depois Presidente (2). A urna real é um equipamento específico; este projeto não reproduz sua segurança. Os dois primeiros números do Deputado são o número do partido; o número do Presidente é o próprio número do partido.\n\nVÁLIDO, LEGENDA, BRANCO E NULO\nVálido: número de candidato cadastrado. Legenda (só Deputado): digitar apenas os dois números do partido, ou um número de candidato errado de partido existente; o voto vai para o partido e também é válido. Branco: opção BRANCO, sem escolher candidato. Nulo: número que não corresponde a candidato nem a partido. Branco e nulo não são votos válidos e não são transferidos para quem está vencendo.\n\nFAKE NEWS\nSão informações falsas ou enganosas apresentadas como verdade. Podem manipular decisões e prejudicar pessoas.\n\nDEEPFAKES E IA\nImagem, áudio ou vídeo podem ser gerados ou alterados por inteligência artificial para imitar pessoas. Aparência convincente não prova autenticidade; IA também tem usos legítimos.\n\nANTES DE COMPARTILHAR\nConfira autor, fonte, data e contexto. Leia além da manchete, compare veículos confiáveis e procure a publicação original e agências de checagem. Desconfie de urgência e promessas exageradas. Se não puder verificar, não compartilhe. Para regras eleitorais reais, consulte o TSE.");
         text.setEditable(false); text.setLineWrap(true); text.setWrapStyleWord(true); text.setMargin(new Insets(16, 16, 16, 16)); p.add(Box.createVerticalStrut(20)); p.add(new JScrollPane(text));
         JButton voltar = Tema.botao("VOLTAR", Tema.AZUL); voltar.addActionListener(e -> cards.show(pages, "inicio")); p.add(Box.createVerticalStrut(12)); p.add(voltar); return p;
     }
@@ -115,10 +116,19 @@ public final class UrnaFrame extends JFrame {
         if (controller == null) return;
         var u = controller.urna(); var c = u.cargoAtual(); if (c.isEmpty()) return;
         cargo.setText(c.get().getNome()); String n = u.getEstado().digitado(); numero.setText(n + "_".repeat(c.get().getDigitos() - n.length()));
-        var pre = u.previa(); candidato.setText(pre.candidato().map(x -> "Nome: " + x.getNome()).orElse("Nome: —")); partido.setText(pre.candidato().map(x -> "Partido: " + x.getSiglaPartido()).orElse("Partido: —"));
-        avatar.setVisible(pre.candidato().isPresent()); previa.setText(switch (pre.tipo()) { case BRANCO -> "VOTO EM BRANCO"; case NULO -> "NÚMERO INEXISTENTE — VOTO NULO"; case VALIDO -> "Candidato fictício identificado"; default -> "Digite o número ou escolha BRANCO"; });
+        var pre = u.previa(); candidato.setText(pre.candidato().map(x -> "Nome: " + x.getNome()).orElse("Nome: —")); partido.setText(pre.partido().map(x -> "Partido: " + x.sigla() + " (" + x.numero() + ") — " + x.nome()).orElse("Partido: —"));
+        boolean numeroCompleto = n.length() == c.get().getDigitos();
+        avatar.setVisible(pre.candidato().isPresent()); previa.setText(switch (pre.tipo()) {
+            case BRANCO -> "VOTO EM BRANCO";
+            case NULO -> "NÚMERO ERRADO — VOTO NULO";
+            case LEGENDA -> numeroCompleto ? "NÚMERO ERRADO — VOTO DE LEGENDA (vai para o partido)" : "VOTO DE LEGENDA — CONFIRMA vota só no partido";
+            case VALIDO -> "Candidato fictício identificado";
+            case INCOMPLETO -> pre.partido().isPresent() ? "Continue digitando o número do candidato" : "Continue digitando";
+            default -> "Digite o número ou escolha BRANCO"; });
+        rodape.setText(u.podeConfirmar() ? "<html>Aperte a tecla:<br>CONFIRMA para CONFIRMAR este voto<br>CORRIGE para REINICIAR este voto</html>" : " ");
         confirma.setEnabled(u.podeConfirmar()); branco.setEnabled(n.isEmpty());
-        catalogo.setText("CANDIDATOS FICTÍCIOS — " + c.get().getNome() + "\n" + String.join("\n", c.get().listarCandidatos().stream().map(x -> x.getNumero() + " • " + x.getNome() + " • " + x.getSiglaPartido()).toList()));
+        catalogo.setText("CANDIDATOS FICTÍCIOS — " + c.get().getNome() + "\n" + String.join("\n", c.get().listarCandidatos().stream().map(x -> x.getNumero() + " • " + x.getNome() + " • " + x.getSiglaPartido()).toList())
+                + (c.get().aceitaVotoLegenda() ? "\nPARTIDOS (voto de legenda): " + String.join(", ", c.get().listarPartidos().stream().map(x -> x.numero() + " " + x.sigla()).toList()) : ""));
     }
     private void enviar() {
         if (controller == null || enviando) return;

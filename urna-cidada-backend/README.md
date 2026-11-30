@@ -74,7 +74,7 @@ Plataforma inteiramente apartidária, com candidatos e partidos fictícios. Sem 
 - OpenAPI gerado e verificado em `openapi.json`; documentação interativa em `/swagger-ui/index.html` e `/v3/api-docs` quando `API_DOCS_ENABLED=true` (desativada por padrão).
 
 ```json
-{"idCedula":"id-anonimo-unico","escolhas":[{"cargoId":"deputado-federal","tipo":"VALIDO","numero":"1234"},{"cargoId":"presidente","tipo":"NULO","numero":"99"}]}
+{"idCedula":"id-anonimo-unico","escolhas":[{"cargoId":"deputado-federal","tipo":"VALIDO","numero":"3801"},{"cargoId":"presidente","tipo":"NULO","numero":"99"}]}
 ```
 
 Um número nulo é enviado para validação Java, descartado antes de persistir. Em falha/timeout, reenviar o MESMO id e conteúdo. O retorno `ok=true` ocorre somente após a transação. `nuvem=false` identifica emulador, nunca gravação em produção. Conteúdo diferente com o mesmo id é rejeitado sem alterar contagens (atualmente erro genérico 503 no serviço).

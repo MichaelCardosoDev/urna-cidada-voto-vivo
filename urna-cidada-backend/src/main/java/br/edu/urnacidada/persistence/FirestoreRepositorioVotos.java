@@ -41,7 +41,11 @@ public class FirestoreRepositorioVotos implements RepositorioVotos {
             Map<String, Object> increments = new LinkedHashMap<>();
             increments.put("simulacoes", FieldValue.increment(1L));
             for (EscolhaRegistrada escolha : escolhas) {
-                String key = escolha.cargoId() + "_" + (escolha.tipo() == TipoVoto.VALIDO ? escolha.numero() : escolha.tipo().name().toLowerCase(java.util.Locale.ROOT));
+                String key = escolha.cargoId() + "_" + switch (escolha.tipo()) {
+                    case VALIDO -> escolha.numero();
+                    case LEGENDA -> "legenda_" + escolha.numero();
+                    default -> escolha.tipo().name().toLowerCase(java.util.Locale.ROOT);
+                };
                 increments.put(key, FieldValue.increment(1L));
             }
             tx.create(receipt, Map.of("hash", hash));

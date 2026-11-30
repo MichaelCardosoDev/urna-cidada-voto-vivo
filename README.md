@@ -27,14 +27,14 @@ Fluxo: **Swing → HTTP → Spring Boot → domínio Java → RepositorioVotos �
 |---|---|
 | Encapsulamento | `Candidato` mantém atributos privados; `Eleicao` e `UrnaEletronica` protegem listas e estado. |
 | Herança | `CargoProporcional` e `CargoMajoritario` estendem `Cargo`. |
-| Polimorfismo | Dígitos, sistema e descrição variam conforme a subclasse de `Cargo`. |
+| Polimorfismo | Dígitos, sistema, descrição e aceitação de voto de legenda (`aceitaVotoLegenda`) variam conforme a subclasse de `Cargo`. |
 | Abstração | `Cargo` define responsabilidades comuns; `RepositorioVotos` separa persistência do domínio. |
 
 `EscolhaRegistrada` é um valor imutável anônimo. `VotacaoService` só anuncia registro depois da confirmação do repositório. `FinalizacaoService` valida a cédula com o domínio existente. `FirestoreRepositorioVotos` registra recibo idempotente e incrementa totais atomicamente. `ApiClient` transporta dados; `VotacaoController` coordena a apresentação; `UrnaFrame` apresenta telas Swing.
 
 ## Funcionalidades implementadas
 
-Início, sobre, educação digital, teclado 0–9, CORRIGE, BRANCO, CONFIRMA, candidato/partido/avatar ilustrado, Deputado Federal (4 dígitos), Presidente (2 dígitos), avanço automático, FIM, nova simulação e tentativa de registro após falha. Enter confirma e Backspace corrige. Sem backend não se inicia a votação; nenhuma resposta positiva é inventada.
+Início, sobre, educação digital, teclado 0–9, CORRIGE, BRANCO, CONFIRMA, candidato/partido/avatar ilustrado, Deputado Federal (4 dígitos, os 2 primeiros = número do partido, com **voto de legenda**), Presidente (2 dígitos = número do partido, sem legenda), avanço automático, FIM, nova simulação e tentativa de registro após falha. Enter confirma e Backspace corrige. Sem backend não se inicia a votação; nenhuma resposta positiva é inventada.
 
 A confirmação local dos dois cargos não significa persistência. A tela FIM distingue registro Firebase real, registro no **EMULADOR — ambiente de testes**, e registro pendente/falho. A repetição usa o mesmo identificador de cédula. **Nova simulação descarta a tentativa pendente anterior** e usa novo identificador; feche a aplicação apenas depois de confirmar o registro necessário, pois cédulas pendentes ficam apenas em memória.
 

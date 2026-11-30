@@ -29,7 +29,7 @@ class VotacaoServiceTest {
         assertEquals("cedula-1", repo.id);
         assertEquals(2, repo.escolhas.size());
         assertEquals("1234", repo.escolhas.get(0).numero());
-        assertEquals("12", repo.escolhas.get(1).numero());
+        assertEquals("56", repo.escolhas.get(1).numero());
     }
     @Test void naoEnviaVotacaoIncompleta() {
         var repo = new RepositorioTeste();

@@ -15,8 +15,29 @@ describe("Urna eletrônica", () => {
 
   it("mostra o candidato ao digitar número válido e ignora dígitos extras", () => {
     const u = nova();
-    digitar(u, "123499");
+    digitar(u, "380199");
     expect(u.previa().candidato?.nome).toBe("Aurora Ventania");
+    expect(u.previa().partido?.sigla).toBe("PAF");
+  });
+
+  it("dois números do partido no Deputado são voto de legenda", () => {
+    const u = nova();
+    digitar(u, "47");
+    expect(u.previa().tipo).toBe("legenda");
+    expect(u.confirmar()).toEqual({ cargoId: "deputado-federal", tipo: "legenda", numero: "47" });
+  });
+
+  it("número de candidato errado com partido existente vai para a legenda", () => {
+    const u = nova();
+    digitar(u, "3899");
+    expect(u.confirmar()).toEqual({ cargoId: "deputado-federal", tipo: "legenda", numero: "38" });
+  });
+
+  it("Presidente não tem voto de legenda", () => {
+    const u = nova();
+    u.branco(); u.confirmar();
+    digitar(u, "47");
+    expect(u.previa().tipo).toBe("nulo");
   });
 
   it("CORRIGE limpa a escolha", () => {
@@ -28,7 +49,7 @@ describe("Urna eletrônica", () => {
 
   it("não confirma número incompleto", () => {
     const u = nova();
-    digitar(u, "12");
+    digitar(u, "381");
     expect(u.confirmar()).toBeNull();
   });
 
